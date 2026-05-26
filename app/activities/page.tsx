@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import ActivityTable from '@/components/activities/ActivityTable';
 import ActivityForm from '@/components/activities/ActivityForm';
+import ImportButton from '@/components/activities/ImportButton';
 import NotePanel from '@/components/activities/NotePanel';
 import Button from '@/components/ui/Button';
 import ErrorState from '@/components/ui/ErrorState';
@@ -78,10 +79,13 @@ export default function ActivitiesPage() {
               총 {activitiesWithCO2e.length}개 항목
             </p>
           </div>
-          <Button variant="primary" size="sm" onClick={handleAdd}>
-            <Plus size={14} />
-            데이터 추가
-          </Button>
+          <div className="flex items-center gap-2">
+            <ImportButton />
+            <Button variant="primary" size="sm" onClick={handleAdd}>
+              <Plus size={14} />
+              데이터 추가
+            </Button>
+          </div>
         </div>
 
         <ActivityTable

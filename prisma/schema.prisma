@@ -38,3 +38,20 @@ model Activity {
   unit           String       @db.VarChar(20)
   createdAt      DateTime     @default(now()) @db.Timestamptz
 }
+
+model Company {
+  id      String @id @default(cuid())
+  name    String @db.VarChar(100)
+  country String @db.VarChar(10)
+  posts   Post[]
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  title       String   @db.VarChar(100)
+  resourceUid String
+  company     Company  @relation(fields: [resourceUid], references: [id])
+  dateTime    String   @db.VarChar(7)
+  content     String   @db.Text
+  createdAt   DateTime @default(now()) @db.Timestamptz
+}
