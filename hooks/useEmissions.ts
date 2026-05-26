@@ -5,7 +5,7 @@ import { useActivities } from './useActivities';
 
 export function useEmissions() {
   const { activitiesWithCO2e, isLoading, isError } = useActivities();
-  const { selectedCompanyId, selectedType, dateRange } = useFilterStore();
+  const { selectedType, dateRange } = useFilterStore();
 
   const filtered = useMemo(() => {
     let result = activitiesWithCO2e;
@@ -21,7 +21,7 @@ export function useEmissions() {
     }
 
     return result;
-  }, [activitiesWithCO2e, selectedCompanyId, selectedType, dateRange]);
+  }, [activitiesWithCO2e, selectedType, dateRange]);
 
   const monthlyData = useMemo(() => aggregateByMonth(filtered), [filtered]);
   const typeData = useMemo(() => aggregateByType(filtered), [filtered]);

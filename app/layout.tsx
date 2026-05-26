@@ -4,7 +4,6 @@ import './globals.css';
 import Providers from './providers';
 import Sidebar from '@/components/layout/Sidebar';
 import Header from '@/components/layout/Header';
-import Toast from '@/components/ui/Toast';
 import ToastWrapper from '@/components/layout/ToastWrapper';
 
 const geistSans = Geist({
