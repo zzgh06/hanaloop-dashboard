@@ -45,7 +45,22 @@ cd hanaloop-dashboard
 npm install
 ```
 
-### 2. 환경 변수 설정
+### 2. PostgreSQL 설치 및 설정
+
+**Homebrew 사용 시 (macOS):**
+
+```bash
+brew install postgresql@15
+brew services start postgresql@15
+
+# postgres 롤 및 DB 생성 (최초 1회)
+psql -U $(whoami) postgres -c "CREATE ROLE postgres WITH SUPERUSER LOGIN PASSWORD 'password';"
+psql -U postgres -c "CREATE DATABASE hanaloop;"
+```
+
+> `psql` 명령어를 찾지 못하는 경우: `export PATH="/opt/homebrew/opt/postgresql@15/bin:$PATH"` 를 셸 설정에 추가하세요.
+
+### 3. 환경 변수 설정
 
 프로젝트 루트에 `.env` 파일을 생성합니다.
 
@@ -53,17 +68,17 @@ npm install
 DATABASE_URL="postgresql://postgres:password@localhost:5432/hanaloop"
 ```
 
-### 3. DB 마이그레이션 및 시드 데이터 투입
+### 4. DB 마이그레이션 및 시드 데이터 투입
 
 ```bash
 # 마이그레이션 실행
 npx prisma migrate dev
 
 # 시드 데이터 투입 (배출계수 4종 + 샘플 활동 데이터)
-npx prisma db seed
+npx tsx db/seed.ts
 ```
 
-### 4. 개발 서버 실행
+### 5. 개발 서버 실행
 
 ```bash
 npm run dev
@@ -90,7 +105,7 @@ docker compose up
 >
 > ```bash
 > docker compose exec app npx prisma migrate dev
-> docker compose exec app npx prisma db seed
+> docker compose exec app npx tsx db/seed.ts
 > ```
 
 ---
@@ -112,6 +127,8 @@ npm start            # 프로덕션 서버 실행
 npm run lint         # ESLint 실행
 npx tsc --noEmit     # TypeScript 타입 체크
 npm test             # Vitest 테스트 실행
+npx prisma migrate dev   # DB 마이그레이션
+npx tsx db/seed.ts       # 시드 데이터 투입
 npx prisma studio    # Prisma DB GUI
 ```
 
