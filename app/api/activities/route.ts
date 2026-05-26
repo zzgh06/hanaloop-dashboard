@@ -1,3 +1,39 @@
+/**
+ * @swagger
+ * /api/activities:
+ *   get:
+ *     tags: [activities]
+ *     summary: 활동 데이터 목록 조회
+ *     responses:
+ *       200:
+ *         description: Activity 배열 (CO2e 미포함, 최신순)
+ *   post:
+ *     tags: [activities]
+ *     summary: 활동 데이터 생성
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [date, activityTypeId, description, quantity, unit]
+ *             properties:
+ *               date:
+ *                 type: string
+ *                 example: "2025-01-15"
+ *               activityTypeId:
+ *                 type: integer
+ *                 example: 1
+ *               description:
+ *                 type: string
+ *               quantity:
+ *                 type: number
+ *               unit:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: 생성된 Activity
+ */
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { Activity, ActivityType } from '@/types';

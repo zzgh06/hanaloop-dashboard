@@ -1,3 +1,13 @@
+/**
+ * @swagger
+ * /api/companies:
+ *   get:
+ *     tags: [companies]
+ *     summary: 회사 목록 조회 (GhgEmission 집계 포함)
+ *     responses:
+ *       200:
+ *         description: Company 배열 (emissions 필드에 월별·유형별 kgCO2e 포함)
+ */
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { ActivityType, Company, GhgEmission } from '@/types';

@@ -1,3 +1,13 @@
+/**
+ * @swagger
+ * /api/emission-factors:
+ *   get:
+ *     tags: [emission-factors]
+ *     summary: 배출계수 목록 조회
+ *     responses:
+ *       200:
+ *         description: EmissionFactor 배열 (validTo=null이면 현재 유효)
+ */
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { EmissionFactor } from '@/types';

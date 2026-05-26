@@ -1,3 +1,25 @@
+/**
+ * @swagger
+ * /api/posts:
+ *   get:
+ *     tags: [posts]
+ *     summary: 노트 목록 조회
+ *     parameters:
+ *       - in: query
+ *         name: companyId
+ *         schema:
+ *           type: string
+ *         description: 회사 ID로 필터링
+ *     responses:
+ *       200:
+ *         description: Post 배열
+ *   post:
+ *     tags: [posts]
+ *     summary: 노트 생성
+ *     responses:
+ *       201:
+ *         description: 생성된 Post
+ */
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { Post } from '@/types';

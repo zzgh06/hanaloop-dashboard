@@ -1,3 +1,31 @@
+/**
+ * @swagger
+ * /api/activities/{id}:
+ *   put:
+ *     tags: [activities]
+ *     summary: 활동 데이터 수정
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: 수정된 Activity
+ *   delete:
+ *     tags: [activities]
+ *     summary: 활동 데이터 삭제
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       204:
+ *         description: 삭제 성공
+ */
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { Activity, ActivityType } from '@/types';
