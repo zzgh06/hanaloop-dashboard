@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model ActivityType {
+  id              Int              @id @default(autoincrement())
+  name            String           @db.VarChar(50)
+  label           String           @db.VarChar(50)
+  emissionFactors EmissionFactor[]
+  activities      Activity[]
+}
+
+model EmissionFactor {
+  id             Int          @id @default(autoincrement())
+  activityTypeId Int
+  activityType   ActivityType @relation(fields: [activityTypeId], references: [id])
+  description    String?      @db.VarChar(100)
+  factor         Decimal      @db.Decimal(10, 6)
+  unit           String       @db.VarChar(50)
+  version        Int          @default(1)
+  validFrom      DateTime     @db.Date
+  validTo        DateTime?    @db.Date
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+}
+
+model Activity {
+  id             String       @id @default(cuid())
+  date           DateTime     @db.Date
+  activityTypeId Int
+  activityType   ActivityType @relation(fields: [activityTypeId], references: [id])
+  description    String?      @db.VarChar(100)
+  quantity       Decimal      @db.Decimal(12, 4)
+  unit           String       @db.VarChar(20)
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+}
