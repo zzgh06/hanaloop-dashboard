@@ -10,7 +10,7 @@ const TYPE_LABELS: Record<ActivityType, string> = {
 };
 
 export function useDashboard() {
-  const { activitiesWithCO2e, isLoading, isError } = useActivities();
+  const { activitiesWithCO2e, isLoading, isError, refetch } = useActivities();
 
   const totalEmissions = useMemo(
     () => Math.round(activitiesWithCO2e.reduce((sum, a) => sum + a.co2e, 0) * 100) / 100,
@@ -77,5 +77,6 @@ export function useDashboard() {
     annualEmissions,
     isLoading,
     isError,
+    refetch,
   };
 }

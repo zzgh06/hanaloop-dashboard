@@ -4,6 +4,7 @@ import KpiCard from '@/components/dashboard/KpiCard';
 import EmissionChart from '@/components/dashboard/EmissionChart';
 import BreakdownChart from '@/components/dashboard/BreakdownChart';
 import TrendChart from '@/components/dashboard/TrendChart';
+import ErrorState from '@/components/ui/ErrorState';
 import { useDashboard } from '@/hooks/useDashboard';
 import { useEmissions } from '@/hooks/useEmissions';
 
@@ -20,9 +21,15 @@ export default function DashboardPage() {
     monthOverMonthChange,
     annualEmissions,
     isLoading,
+    isError,
+    refetch,
   } = useDashboard();
 
   const { monthlyData, typeData } = useEmissions();
+
+  if (isError) {
+    return <ErrorState onRetry={() => refetch()} />;
+  }
 
   if (isLoading) {
     return (

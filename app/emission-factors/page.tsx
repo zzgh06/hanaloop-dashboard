@@ -1,6 +1,7 @@
 'use client';
 
 import Button from '@/components/ui/Button';
+import EmptyState from '@/components/ui/EmptyState';
 import { useEmissionFactors } from '@/hooks/useEmissionFactors';
 import { ActivityType, EmissionFactor } from '@/types';
 
@@ -75,6 +76,11 @@ export default function EmissionFactorsPage() {
         </p>
       </div>
 
+      {sorted.length === 0 ? (
+        <div className="bg-[#161b27] rounded-xl border border-[#252d3d]">
+          <EmptyState message="배출계수 데이터가 없습니다." />
+        </div>
+      ) : (
       <div className="bg-[#161b27] rounded-xl border border-[#252d3d] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -140,6 +146,7 @@ export default function EmissionFactorsPage() {
           </table>
         </div>
       </div>
+      )}
     </div>
   );
 }

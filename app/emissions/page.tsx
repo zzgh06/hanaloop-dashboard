@@ -4,6 +4,7 @@ import { RotateCcw } from 'lucide-react';
 import EmissionChart from '@/components/dashboard/EmissionChart';
 import EmissionDetailTable from '@/components/emissions/EmissionDetailTable';
 import Button from '@/components/ui/Button';
+import ErrorState from '@/components/ui/ErrorState';
 import { useActivities } from '@/hooks/useActivities';
 import { useEmissions } from '@/hooks/useEmissions';
 import { useFilterStore } from '@/store/filterStore';
@@ -40,14 +41,7 @@ export default function EmissionsPage() {
   }
 
   if (isError) {
-    return (
-      <div className="flex flex-col items-center justify-center h-64 gap-4">
-        <p className="text-zinc-400">데이터를 불러오는 데 실패했습니다.</p>
-        <Button variant="secondary" onClick={() => refetch()}>
-          다시 시도
-        </Button>
-      </div>
-    );
+    return <ErrorState onRetry={() => refetch()} />;
   }
 
   return (

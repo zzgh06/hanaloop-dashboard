@@ -7,6 +7,7 @@ import ActivityTable from '@/components/activities/ActivityTable';
 import ActivityForm from '@/components/activities/ActivityForm';
 import NotePanel from '@/components/activities/NotePanel';
 import Button from '@/components/ui/Button';
+import ErrorState from '@/components/ui/ErrorState';
 import { useActivities } from '@/hooks/useActivities';
 import { useUIStore } from '@/store/uiStore';
 import { deleteActivity } from '@/lib/api';
@@ -64,14 +65,7 @@ export default function ActivitiesPage() {
   }
 
   if (isError) {
-    return (
-      <div className="flex flex-col items-center justify-center h-64 gap-4">
-        <p className="text-zinc-400">데이터를 불러오는 데 실패했습니다.</p>
-        <Button variant="secondary" onClick={() => refetch()}>
-          다시 시도
-        </Button>
-      </div>
-    );
+    return <ErrorState onRetry={() => refetch()} />;
   }
 
   return (
