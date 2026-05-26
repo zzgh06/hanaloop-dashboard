@@ -1,6 +1,6 @@
 # ROADMAP — HanaLoop PCF Dashboard
 
-> **문서 버전**: v1.1
+> **문서 버전**: v1.2
 > **작성일**: 2026-05-26
 > **최종 수정**: 2026-05-26
 > **기준 문서**: [PRD.md](./PRD.md)
@@ -53,7 +53,7 @@
 
 ---
 
-## Phase 2 — 공통 모듈 / 컴포넌트 개발
+## Phase 2 — 공통 모듈 / 컴포넌트 개발 ✅ 완료
 
 > **왜 먼저 해야 하는가**: 화면마다 Button, Skeleton, Toast를 따로 만들면 일관성이 깨진다.
 > 가짜 API stub을 먼저 만들면 백엔드 없이도 모든 화면을 완전히 개발할 수 있다.
@@ -62,23 +62,31 @@
 
 ### 작업 목록
 
-| # | 작업 | 세부 내용 |
-|---|---|---|
-| 2-1 | 가짜 API stub | `lib/api.ts` — 200~800ms 지연 + 15% 실패 시뮬레이션 |
-| 2-2 | PCF 계산 로직 | `lib/pcf.ts` — `calculateCO2e(quantity, factor)` |
-| 2-3 | Zustand 스토어 | `store/uiStore`, `filterStore`, `dataStore` |
-| 2-4 | TanStack Query 설정 | `QueryClientProvider` 래핑, 기본 옵션 설정 |
-| 2-5 | 공통 UI 컴포넌트 | `Button`, `Input`, `Select`, `Badge`, `LoadingSpinner`, `Skeleton`, `Toast` |
-| 2-6 | 레이아웃 컴포넌트 | `Sidebar`, `Header` — 사이드바 4개 메뉴 네비게이션 |
-| 2-7 | Custom Hooks | `useActivities`, `useEmissions`, `useCompanies`, `usePosts` |
-| 2-8 | PCF 단위 테스트 | `__tests__/pcf.test.ts` — 계산 로직 검증 |
+| # | 작업 | 세부 내용 | 상태 |
+|---|---|---|---|
+| 2-1 | 가짜 API stub | `lib/api.ts` — 200~800ms 지연 + 15% 쓰기 실패 시뮬레이션 | ✅ |
+| 2-2 | PCF 계산 로직 | `lib/pcf.ts` — `calculateCO2e`, `aggregateByMonth`, `aggregateByType` | ✅ |
+| 2-3 | Zustand 스토어 | `store/uiStore`, `filterStore`, `dataStore` | ✅ |
+| 2-4 | TanStack Query 설정 | `app/providers.tsx` — `QueryClientProvider` 래핑, 기본 옵션 설정 | ✅ |
+| 2-5 | 공통 UI 컴포넌트 | `Button`, `Input`, `Select`, `Badge`, `LoadingSpinner`, `Skeleton`, `Toast` | ✅ |
+| 2-6 | 레이아웃 컴포넌트 | `Sidebar`, `Header`, `ToastWrapper` — 사이드바 4개 메뉴 네비게이션 | ✅ |
+| 2-7 | Custom Hooks | `useActivities`, `useEmissions`, `useEmissionFactors`, `useCompanies`, `usePosts` | ✅ |
+| 2-8 | PCF 단위 테스트 | `__tests__/pcf.test.ts` — Vitest 설치 + 계산 로직 검증 6개 | ✅ |
 
 ### 완료 기준
 
-- [ ] 공통 UI 컴포넌트 브라우저에서 렌더링 확인
-- [ ] 가짜 stub 호출 시 랜덤 지연 + 실패 동작 확인
-- [ ] 사이드바 4개 메뉴 링크 이동 동작
-- [ ] `yarn test` 통과 — PCF 계산 단위 테스트
+- [x] 공통 UI 컴포넌트 브라우저에서 렌더링 확인
+- [x] 가짜 stub 호출 시 랜덤 지연 + 실패 동작 확인
+- [x] 사이드바 4개 메뉴 링크 이동 동작
+- [x] `npm test` 통과 — PCF 계산 단위 테스트 6개 PASS
+
+### 실제 구현 메모
+
+- **테스트 프레임워크**: Jest 대신 **Vitest** 채택 — Next.js 16 + moduleResolution:bundler 환경과 호환성 우수. `vitest.config.ts`에 `@/*` alias 설정 포함
+- **Toast 아키텍처**: `Toast.tsx`는 순수 UI 컴포넌트(props 주입), `ToastWrapper.tsx`가 `useUIStore` 연결 — UI·Store 분리
+- **타입 추가**: `MonthlyEmission`, `TypeEmission`, `ToastMessage` 3개 타입을 `types/index.ts`에 추가
+- **브랜치**: `feature/phase2-common-modules` → `develop` → `master` 머지 완료
+- **lucide-react** 추가 설치 (Sidebar 아이콘)
 
 ---
 
@@ -155,11 +163,11 @@
 | 5-2 | 반응형 점검 | 모바일 / 태블릿 / 데스크톱 레이아웃 확인 |
 | 5-3 | 코드 품질 정리 | `any` 타입 제거, lint 오류 0개, 불필요한 console.log 제거 |
 | 5-4 | README 작성 | 실행 방법, 환경 변수, AI 도구 사용 내역 포함 (과제 필수) |
-| 5-5 | 최종 점검 | `yarn build` 성공, `yarn start` 오류 없음 |
+| 5-5 | 최종 점검 | `npm run build` 성공, `npm start` 오류 없음 |
 
 ### 완료 기준
 
-- [ ] `yarn build` 오류 없이 성공
+- [ ] `npm run build` 오류 없이 성공
 - [ ] `tsc --noEmit` 에러 0개
 - [ ] 모든 화면 모바일(375px) 기준 레이아웃 깨짐 없음
 - [ ] README — 로컬 실행, Docker 실행, AI 도구 내역 모두 포함
@@ -196,4 +204,4 @@ PRD 12절 기반 — MVP 완성 후 우선순위에 따라 진행
 
 ---
 
-*ROADMAP v1.1 — Phase 1 완료 반영 (2026-05-26)*
+*ROADMAP v1.2 — Phase 2 완료 반영 (2026-05-26)*
