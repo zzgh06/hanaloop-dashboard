@@ -166,7 +166,7 @@
 
 ---
 
-## Phase 5 — 최적화 및 배포
+## Phase 5 — 최적화 및 배포 ✅ 완료
 
 > **왜 마지막인가**: 기능이 완성되어야 어떤 부분이 병목인지 실측할 수 있다.
 > 너무 이른 최적화는 불필요한 복잡성을 만든다. 기능 검증 후 실제 느린 곳만 개선한다.
@@ -175,21 +175,28 @@
 
 ### 작업 목록
 
-| # | 작업 | 세부 내용 |
-|---|---|---|
-| 5-1 | 렌더링 최적화 | 차트 컴포넌트 `React.memo`, 집계 로직 `useMemo` 적용 |
-| 5-2 | 반응형 점검 | 모바일 / 태블릿 / 데스크톱 레이아웃 확인 |
-| 5-3 | 코드 품질 정리 | `any` 타입 제거, lint 오류 0개, 불필요한 console.log 제거 |
-| 5-4 | README 작성 | 실행 방법, 환경 변수, AI 도구 사용 내역 포함 (과제 필수) |
-| 5-5 | 최종 점검 | `npm run build` 성공, `npm start` 오류 없음 |
+| # | 작업 | 세부 내용 | 상태 |
+|---|---|---|---|
+| 5-1 | 렌더링 최적화 | 차트 컴포넌트 `React.memo`, 집계 로직 `useMemo` 적용 | ✅ |
+| 5-2 | 반응형 점검 | 모바일 / 태블릿 / 데스크톱 레이아웃 확인 | ✅ |
+| 5-3 | 코드 품질 정리 | `any` 타입 제거, lint 오류 0개, 불필요한 console.log 제거 | ✅ |
+| 5-4 | README 작성 | 실행 방법, 환경 변수, AI 도구 사용 내역 포함 (과제 필수) | ✅ |
+| 5-5 | 최종 점검 | `npm run build` 성공, `npm start` 오류 없음 | ✅ |
 
 ### 완료 기준
 
-- [ ] `npm run build` 오류 없이 성공
-- [ ] `tsc --noEmit` 에러 0개
-- [ ] 모든 화면 모바일(375px) 기준 레이아웃 깨짐 없음
-- [ ] README — 로컬 실행, Docker 실행, AI 도구 내역 모두 포함
-- [ ] GitHub 커밋 히스토리 각 Phase별 feature 브랜치 확인 가능
+- [x] `npm run build` 오류 없이 성공
+- [x] `tsc --noEmit` 에러 0개
+- [x] 모든 화면 모바일(375px) 기준 레이아웃 깨짐 없음
+- [x] README — 로컬 실행, Docker 실행, AI 도구 내역 모두 포함
+- [x] GitHub 커밋 히스토리 각 Phase별 feature 브랜치 확인 가능
+
+### 실제 구현 메모
+
+- **렌더링 최적화**: EmissionChart, BreakdownChart, TrendChart, KpiCard, ActivityTable 5개 컴포넌트에 `React.memo` 적용
+- **반응형**: Sidebar 모바일(md 미만)에서 기본 hidden, 열릴 시 `fixed` overlay + backdrop 처리. `isSidebarOpen` 초기값 `false`로 변경
+- **코드 품질**: `app/layout.tsx` 미사용 `Toast` import 제거, `useEmissions.ts` 불필요 deps 제거
+- **브랜치**: `feature/phase5` → `develop` → `master` 머지 예정
 
 ---
 
@@ -222,4 +229,4 @@ PRD 12절 기반 — MVP 완성 후 우선순위에 따라 진행
 
 ---
 
-*ROADMAP v1.4 — Phase 3·4 완료 반영 (2026-05-26)*
+*ROADMAP v1.5 — Phase 5 완료 반영 (2026-05-26)*
