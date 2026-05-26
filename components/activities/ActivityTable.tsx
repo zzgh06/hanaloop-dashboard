@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Pencil, Trash2, StickyNote, ChevronLeft, ChevronRight } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
@@ -16,7 +16,7 @@ type ActivityTableProps = {
   onNote: (activity: ActivityWithCO2e) => void;
 };
 
-export default function ActivityTable({
+const ActivityTable = memo(function ActivityTable({
   data,
   deletingId,
   onEdit,
@@ -143,4 +143,6 @@ export default function ActivityTable({
       )}
     </div>
   );
-}
+});
+
+export default ActivityTable;

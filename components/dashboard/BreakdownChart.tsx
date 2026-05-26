@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 import { ActivityType, TypeEmission } from '@/types';
 
@@ -19,7 +20,7 @@ const LABELS: Record<ActivityType, string> = {
   transport: '운송',
 };
 
-export default function BreakdownChart({ data }: BreakdownChartProps) {
+const BreakdownChart = memo(function BreakdownChart({ data }: BreakdownChartProps) {
   if (data.length === 0) {
     return (
       <div className="bg-[#161b27] rounded-xl p-6 border border-[#252d3d] flex items-center justify-center h-64">
@@ -67,4 +68,6 @@ export default function BreakdownChart({ data }: BreakdownChartProps) {
       </ResponsiveContainer>
     </div>
   );
-}
+});
+
+export default BreakdownChart;
