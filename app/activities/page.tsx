@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import ActivityTable from '@/components/activities/ActivityTable';
 import ActivityForm from '@/components/activities/ActivityForm';
+import NotePanel from '@/components/activities/NotePanel';
 import Button from '@/components/ui/Button';
 import { useActivities } from '@/hooks/useActivities';
 import { useUIStore } from '@/store/uiStore';
@@ -17,6 +18,7 @@ export default function ActivitiesPage() {
   const { addToast } = useUIStore();
   const [editTarget, setEditTarget] = useState<Activity | undefined>(undefined);
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [noteYearMonth, setNoteYearMonth] = useState<string | null>(null);
 
   const deleteMutation = useMutation({
     mutationFn: deleteActivity,
@@ -37,6 +39,10 @@ export default function ActivitiesPage() {
   function handleEdit(activity: ActivityWithCO2e) {
     setEditTarget(activity);
     setIsFormOpen(true);
+  }
+
+  function handleNote(activity: ActivityWithCO2e) {
+    setNoteYearMonth(activity.date.slice(0, 7));
   }
 
   function handleDelete(id: string) {
@@ -89,11 +95,16 @@ export default function ActivitiesPage() {
           deletingId={deleteMutation.isPending ? (deleteMutation.variables ?? null) : null}
           onEdit={handleEdit}
           onDelete={handleDelete}
+          onNote={handleNote}
         />
       </div>
 
       {isFormOpen && (
         <ActivityForm activity={editTarget} onClose={handleFormClose} />
+      )}
+
+      {noteYearMonth && (
+        <NotePanel yearMonth={noteYearMonth} onClose={() => setNoteYearMonth(null)} />
       )}
     </>
   );

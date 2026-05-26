@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Pencil, Trash2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Pencil, Trash2, StickyNote, ChevronLeft, ChevronRight } from 'lucide-react';
 import Badge from '@/components/ui/Badge';
 import Button from '@/components/ui/Button';
 import { ActivityWithCO2e } from '@/types';
@@ -13,6 +13,7 @@ type ActivityTableProps = {
   deletingId: string | null;
   onEdit: (activity: ActivityWithCO2e) => void;
   onDelete: (id: string) => void;
+  onNote: (activity: ActivityWithCO2e) => void;
 };
 
 export default function ActivityTable({
@@ -20,6 +21,7 @@ export default function ActivityTable({
   deletingId,
   onEdit,
   onDelete,
+  onNote,
 }: ActivityTableProps) {
   const [page, setPage] = useState(1);
 
@@ -76,6 +78,13 @@ export default function ActivityTable({
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex items-center justify-end gap-1">
+                    <button
+                      onClick={() => onNote(activity)}
+                      className="p-1.5 rounded hover:bg-[#252d3d] text-zinc-400 hover:text-amber-400 transition-colors"
+                      title="메모"
+                    >
+                      <StickyNote size={14} />
+                    </button>
                     <button
                       onClick={() => onEdit(activity)}
                       className="p-1.5 rounded hover:bg-[#252d3d] text-zinc-400 hover:text-white transition-colors"
