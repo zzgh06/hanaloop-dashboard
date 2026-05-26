@@ -1,18 +1,22 @@
 'use client';
 
+import { useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Plus } from 'lucide-react';
 import ActivityTable from '@/components/activities/ActivityTable';
+import ActivityForm from '@/components/activities/ActivityForm';
 import Button from '@/components/ui/Button';
 import { useActivities } from '@/hooks/useActivities';
 import { useUIStore } from '@/store/uiStore';
 import { deleteActivity } from '@/lib/api';
-import { ActivityWithCO2e } from '@/types';
+import { Activity, ActivityWithCO2e } from '@/types';
 
 export default function ActivitiesPage() {
   const queryClient = useQueryClient();
   const { activitiesWithCO2e, isLoading, isError, refetch } = useActivities();
   const { addToast } = useUIStore();
+  const [editTarget, setEditTarget] = useState<Activity | undefined>(undefined);
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const deleteMutation = useMutation({
     mutationFn: deleteActivity,
@@ -25,12 +29,23 @@ export default function ActivitiesPage() {
     },
   });
 
-  function handleEdit(_activity: ActivityWithCO2e) {
-    // task #4 ActivityForm 구현 후 연결
+  function handleAdd() {
+    setEditTarget(undefined);
+    setIsFormOpen(true);
+  }
+
+  function handleEdit(activity: ActivityWithCO2e) {
+    setEditTarget(activity);
+    setIsFormOpen(true);
   }
 
   function handleDelete(id: string) {
     deleteMutation.mutate(id);
+  }
+
+  function handleFormClose() {
+    setIsFormOpen(false);
+    setEditTarget(undefined);
   }
 
   if (isLoading) {
@@ -54,26 +69,32 @@ export default function ActivitiesPage() {
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-semibold">활동 데이터</h1>
-          <p className="text-sm text-zinc-400 mt-0.5">
-            총 {activitiesWithCO2e.length}개 항목
-          </p>
+    <>
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-lg font-semibold">활동 데이터</h1>
+            <p className="text-sm text-zinc-400 mt-0.5">
+              총 {activitiesWithCO2e.length}개 항목
+            </p>
+          </div>
+          <Button variant="primary" size="sm" onClick={handleAdd}>
+            <Plus size={14} />
+            데이터 추가
+          </Button>
         </div>
-        <Button variant="primary" size="sm">
-          <Plus size={14} />
-          데이터 추가
-        </Button>
+
+        <ActivityTable
+          data={activitiesWithCO2e}
+          deletingId={deleteMutation.isPending ? (deleteMutation.variables ?? null) : null}
+          onEdit={handleEdit}
+          onDelete={handleDelete}
+        />
       </div>
 
-      <ActivityTable
-        data={activitiesWithCO2e}
-        deletingId={deleteMutation.isPending ? (deleteMutation.variables ?? null) : null}
-        onEdit={handleEdit}
-        onDelete={handleDelete}
-      />
-    </div>
+      {isFormOpen && (
+        <ActivityForm activity={editTarget} onClose={handleFormClose} />
+      )}
+    </>
   );
 }
