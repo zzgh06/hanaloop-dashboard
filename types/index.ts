@@ -49,3 +49,21 @@ export type ActivityWithCO2e = Activity & {
   co2e: number; // 클라이언트에서 계산된 kgCO2e
   factor: number;
 };
+
+export type MonthlyEmission = {
+  month: string; // "2025-01"
+  electricity: number;
+  material: number;
+  transport: number;
+};
+
+export type TypeEmission = {
+  type: ActivityType;
+  total: number;
+};
+
+export type ToastMessage = {
+  id: string;
+  type: 'success' | 'error';
+  message: string;
+};
