@@ -6,6 +6,19 @@
 
 ---
 
+## 문서
+
+| 문서 | 위치 | 설명 |
+|---|---|---|
+| 아키텍처 다이어그램 | [`docs/architecture/index.html`](docs/architecture/index.html) | 서비스 구조·데이터 흐름·컴포넌트 계층·에러 처리 Mermaid 다이어그램 (브라우저에서 열기) |
+| 설계 결정 노트 | [`docs/DESIGN_DECISIONS.md`](docs/DESIGN_DECISIONS.md) | 가정·아키텍처 개요·상태 경계·렌더링 최적화·트레이드오프·디자인 의도 |
+| 요구사항 명세 | [`docs/PRD.md`](docs/PRD.md) | 제품 요구사항 |
+| 아키텍처 설계 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | 기술 아키텍처 상세 |
+| 디자인 시스템 | [`docs/DESIGN.md`](docs/DESIGN.md) | Tailwind 클래스 레퍼런스·색상 가이드 |
+| 로드맵 | [`docs/ROADMAP.md`](docs/ROADMAP.md) | Phase별 개발 계획 및 완료 현황 |
+
+---
+
 ## 주요 기능
 
 - **대시보드**: 총 배출량 KPI, 월별 배출량 추이, 유형별 비중, 트렌드 차트

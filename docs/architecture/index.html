@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HanaLoop PCF Dashboard — Architecture</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #0f1117;
+      color: #e5e7eb;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #161b27;
+      border-bottom: 1px solid #252d3d;
+      padding: 20px 32px;
+    }
+    header h1 { font-size: 20px; font-weight: 700; color: #fff; }
+    header p  { font-size: 13px; color: #6b7280; margin-top: 4px; }
+    header span.badge {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 11px;
+      background: #22c55e22;
+      color: #22c55e;
+      border: 1px solid #22c55e55;
+      border-radius: 4px;
+      padding: 1px 6px;
+      vertical-align: middle;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      padding: 16px 32px 0;
+      border-bottom: 1px solid #252d3d;
+      background: #161b27;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px 6px 0 0;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color .15s, background .15s;
+      white-space: nowrap;
+      border-bottom: 2px solid transparent;
+    }
+    .tab-btn:hover { color: #e5e7eb; background: #1e2433; }
+    .tab-btn.active { color: #22c55e; border-bottom-color: #22c55e; background: #1e2433; }
+
+    .panels { padding: 32px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .diagram-wrap {
+      background: #161b27;
+      border: 1px solid #252d3d;
+      border-radius: 12px;
+      padding: 24px;
+      overflow-x: auto;
+    }
+    .diagram-wrap .mermaid {
+      min-width: 900px;
+      width: 100%;
+    }
+    .diagram-wrap .mermaid svg {
+      width: 100% !important;
+      height: auto !important;
+      min-height: 500px;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 16px;
+    }
+    .panel-desc {
+      font-size: 13px;
+      color: #6b7280;
+      margin-bottom: 20px;
+    }
+    .notice {
+      background: #1e2433;
+      border: 1px solid #252d3d;
+      border-radius: 8px;
+      padding: 16px 20px;
+      font-size: 13px;
+      color: #9ca3af;
+    }
+    .notice strong { color: #e5e7eb; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>◉ HanaLoop PCF Dashboard <span class="badge">Architecture</span></h1>
+  <p>hanaloop-dashboard &nbsp;·&nbsp; 생성일: 2026-05-26</p>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="service">전체 서비스 아키텍처</button>
+  <button class="tab-btn" data-tab="dataflow">데이터 흐름 &amp; 상태 관리</button>
+  <button class="tab-btn" data-tab="components">컴포넌트 계층</button>
+  <button class="tab-btn" data-tab="error">에러 처리 플로우</button>
+  <button class="tab-btn" data-tab="auth">인증 시퀀스</button>
+</div>
+
+<div class="panels">
+
+  <!-- 1. 전체 서비스 아키텍처 -->
+  <div id="panel-service" class="panel active">
+    <div class="panel-title">전체 서비스 아키텍처</div>
+    <p class="panel-desc">브라우저 → 프론트엔드 → API Routes → PostgreSQL 전체 레이어 구성</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+graph TB
+  subgraph USER_LAYER["사용자 브라우저"]
+    BROWSER["브라우저"]
+  end
+
+  subgraph FRONTEND_LAYER["프론트엔드 — Next.js 16 App Router + TypeScript"]
+    subgraph PAGES_SG["페이지 라우트"]
+      PG_DASH["대시보드 /"]
+      PG_ACT["활동 데이터 /activities"]
+      PG_EMIT["배출량 상세 /emissions"]
+      PG_EF["배출계수 /emission-factors"]
+      PG_DOCS["API 문서 /api-docs"]
+    end
+
+    subgraph STATE_SG["상태 관리 레이어"]
+      TQ_NODE["TanStack Query\nstaleTime 30s / retry 1"]
+      UI_NODE["useUIStore\n사이드바 · 모달 · Toast"]
+      FILTER_NODE["useFilterStore\n기간 · 유형 필터"]
+    end
+
+    PCF_NODE["lib/pcf.ts\nCO₂e 클라이언트 계산"]
+  end
+
+  subgraph API_LAYER["Next.js API Routes — 백엔드"]
+    API_ACT_NODE["activities — CRUD"]
+    API_EF_NODE["emission-factors — GET"]
+    API_CO_NODE["companies — GET 집계"]
+    API_POST_NODE["posts — CRUD"]
+    API_IMP_NODE["import — SheetJS Excel 파싱"]
+  end
+
+  subgraph DB_LAYER["데이터 레이어"]
+    PRISMA_NODE["Prisma ORM v7"]
+    PG_NODE["PostgreSQL 15"]
+  end
+
+  BROWSER --> PG_DASH & PG_ACT & PG_EMIT & PG_EF & PG_DOCS
+  PG_DASH & PG_ACT & PG_EMIT & PG_EF --> TQ_NODE
+  TQ_NODE --> PCF_NODE
+  TQ_NODE --> API_ACT_NODE & API_EF_NODE & API_CO_NODE & API_POST_NODE
+  PG_ACT --> API_IMP_NODE
+  API_ACT_NODE & API_EF_NODE & API_CO_NODE & API_POST_NODE & API_IMP_NODE --> PRISMA_NODE
+  PRISMA_NODE --> PG_NODE
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 데이터 흐름 -->
+  <div id="panel-dataflow" class="panel">
+    <div class="panel-title">데이터 흐름 &amp; 상태 관리</div>
+    <p class="panel-desc">컴포넌트 → 커스텀 훅 → TanStack Query → API → DB 전체 데이터 흐름</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+flowchart LR
+  subgraph COMP_SG["컴포넌트 레이어"]
+    DASH_COMP["DashboardPage"]
+    ACT_COMP["ActivitiesPage"]
+    EMIT_COMP["EmissionsPage"]
+    EF_COMP["EmissionFactorsPage"]
+  end
+
+  subgraph HOOKS_SG["커스텀 훅"]
+    H_ACT["useActivities"]
+    H_EMIT["useEmissions"]
+    H_DASH["useDashboard"]
+    H_EF["useEmissionFactors"]
+    H_CO["useCompanies"]
+    H_POST["usePosts"]
+  end
+
+  subgraph ZUSTAND_SG["전역 상태 — Zustand"]
+    UI_N["useUIStore\n사이드바 · 모달 · Toast"]
+    FILTER_N["useFilterStore\n유형 · 기간"]
+  end
+
+  subgraph QUERY_SG["서버 상태 — TanStack Query"]
+    Q_ACT["activities\nstaleTime 30s"]
+    Q_EF["emission-factors\nstaleTime 30s"]
+    Q_CO["companies\nstaleTime 30s"]
+    Q_POST["posts\nstaleTime 30s"]
+  end
+
+  PCF_N["lib/pcf.ts\nCO₂e 계산\naggregateByMonth\naggregateByType"]
+
+  subgraph API_SG["lib/api.ts — apiFetch 헬퍼"]
+    F_ACT["fetchActivities"]
+    F_EF["fetchEmissionFactors"]
+    F_CO["fetchCompanies"]
+    F_POST["fetchPosts"]
+  end
+
+  subgraph ROUTES_SG["Next.js API Routes"]
+    RT_ACT["api/activities"]
+    RT_EF["api/emission-factors"]
+    RT_CO["api/companies"]
+    RT_POST["api/posts"]
+  end
+
+  DB_N["PostgreSQL 15\nPrisma ORM v7"]
+
+  DASH_COMP --> H_DASH & H_EMIT
+  ACT_COMP --> H_ACT & UI_N
+  EMIT_COMP --> H_EMIT & FILTER_N
+  EF_COMP --> H_EF
+
+  H_DASH --> H_ACT & PCF_N
+  H_EMIT --> H_ACT & FILTER_N
+  H_ACT --> Q_ACT & H_EF & PCF_N
+  H_EF --> Q_EF
+  H_CO --> Q_CO
+  H_POST --> Q_POST
+
+  Q_ACT --> F_ACT
+  Q_EF --> F_EF
+  Q_CO --> F_CO
+  Q_POST --> F_POST
+
+  F_ACT --> RT_ACT
+  F_EF --> RT_EF
+  F_CO --> RT_CO
+  F_POST --> RT_POST
+
+  RT_ACT & RT_EF & RT_CO & RT_POST --> DB_N
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 컴포넌트 계층 -->
+  <div id="panel-components" class="panel">
+    <div class="panel-title">컴포넌트 계층 &amp; 모듈 구조</div>
+    <p class="panel-desc">앱 루트부터 각 페이지의 컴포넌트 트리 및 커스텀 훅 연결 (점선)</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+graph LR
+  subgraph ROOT_SG["앱 루트 — app/layout.tsx"]
+    LAYOUT["RootLayout"]
+    PROVIDERS["Providers\nQueryClientProvider"]
+    SIDEBAR_C["Sidebar"]
+    HEADER_C["Header"]
+    MAIN_C["main"]
+    TOAST_W["ToastWrapper"]
+  end
+
+  subgraph DASH_SG["대시보드 — app/page.tsx"]
+    DASH_PAGE["DashboardPage"]
+    KPI["KpiCard x4"]
+    E_CHART["EmissionChart"]
+    B_CHART["BreakdownChart"]
+    T_CHART["TrendChart"]
+  end
+
+  subgraph ACT_SG["활동 데이터 — app/activities"]
+    ACT_PAGE["ActivitiesPage"]
+    ACT_TABLE["ActivityTable"]
+    ACT_FORM["ActivityForm\nReact Hook Form + Zod"]
+    IMPORT_BTN["ImportButton"]
+    NOTE["NotePanel"]
+  end
+
+  subgraph EMIT_SG["배출량 — app/emissions"]
+    EMIT_PAGE["EmissionsPage"]
+    EMIT_CHART["EmissionChart"]
+    DETAIL_TABLE["EmissionDetailTable"]
+  end
+
+  subgraph EF_SG["배출계수 — app/emission-factors"]
+    EF_PAGE["EmissionFactorsPage"]
+  end
+
+  subgraph UI_SG["공통 UI — components/ui"]
+    BTN["Button"]
+    INP["Input"]
+    SEL["Select"]
+    BADGE["Badge"]
+    ERR["ErrorState"]
+    EMPTY["EmptyState"]
+    TOAST_C["Toast"]
+  end
+
+  subgraph HOOKS_SG["커스텀 훅 — hooks/"]
+    HU_ACT["useActivities"]
+    HU_DASH["useDashboard"]
+    HU_EMIT["useEmissions"]
+    HU_EF["useEmissionFactors"]
+    HU_POST["usePosts"]
+    HU_CO["useCompanies"]
+  end
+
+  LAYOUT --> PROVIDERS & SIDEBAR_C & HEADER_C & MAIN_C & TOAST_W
+  MAIN_C --> DASH_PAGE & ACT_PAGE & EMIT_PAGE & EF_PAGE
+
+  DASH_PAGE --> KPI & E_CHART & B_CHART & T_CHART
+  DASH_PAGE -.-> HU_DASH & HU_EMIT
+
+  ACT_PAGE --> ACT_TABLE & ACT_FORM & IMPORT_BTN & NOTE
+  ACT_PAGE -.-> HU_ACT
+
+  EMIT_PAGE --> EMIT_CHART & DETAIL_TABLE
+  EMIT_PAGE -.-> HU_EMIT
+
+  EF_PAGE -.-> HU_EF
+  NOTE -.-> HU_POST
+
+  ACT_TABLE --> BTN & BADGE
+  ACT_FORM --> INP & SEL & BTN
+  DASH_PAGE --> ERR
+  ACT_PAGE --> ERR
+  EMIT_PAGE --> ERR
+  TOAST_W --> TOAST_C
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 에러 처리 -->
+  <div id="panel-error" class="panel">
+    <div class="panel-title">에러 처리 &amp; 재시도 플로우</div>
+    <p class="panel-desc">API 요청 실패 시 TanStack Query 재시도, ErrorState UI, Optimistic Update 롤백 흐름</p>
+    <div class="diagram-wrap">
+      <div class="mermaid">
+flowchart TD
+  REQ["API 요청 발생\nlib/api.ts — apiFetch"]
+  FETCH["fetch 호출\nNext.js API Route"]
+  RES_CHECK{"응답 상태 확인\nres.ok"}
+
+  REQ --> FETCH --> RES_CHECK
+
+  RES_CHECK -->|2xx 성공| TQ_CACHE["TanStack Query 캐시 저장\nstaleTime 30s"]
+  RES_CHECK -->|오류 응답| ERR_THROW["Error 발생\nres.text 메시지"]
+
+  TQ_CACHE --> IS_EMPTY{"data.length 확인"}
+  IS_EMPTY -->|0개| EMPTY_UI["EmptyState 렌더링"]
+  IS_EMPTY -->|1개 이상| RENDER["데이터 렌더링"]
+
+  ERR_THROW --> TQ_RETRY{"TanStack Query\nretry: 1 재시도"}
+  TQ_RETRY -->|재시도 가능| FETCH
+  TQ_RETRY -->|재시도 소진| IS_ERR["isError: true"]
+  IS_ERR --> ERR_UI["ErrorState 컴포넌트\n재시도 버튼 표시"]
+  ERR_UI -->|사용자 재시도| REQ
+
+  subgraph API_ERR_SG["API Route 내부 에러 처리"]
+    RT_TRY["try — Prisma 쿼리 실행"]
+    RT_CATCH["catch — 에러 캐치"]
+    RT_500["500 응답\nJSON: error 메시지"]
+    RT_TRY --> RT_CATCH --> RT_500
+  end
+
+  subgraph OPTIMISTIC_SG["Optimistic Update — Post Mutation"]
+    OPT_MUTATE["onMutate\n임시 ID로 낙관적 삽입"]
+    OPT_ERR["onError\n이전 캐시 상태로 롤백"]
+    OPT_TOAST["addToast\n실패 알림 Toast 표시"]
+    OPT_SETTLED["onSettled\n쿼리 캐시 무효화 refetch"]
+    OPT_MUTATE --> OPT_ERR --> OPT_TOAST --> OPT_SETTLED
+  end
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 인증 (없음) -->
+  <div id="panel-auth" class="panel">
+    <div class="panel-title">인증 시퀀스</div>
+    <div class="notice">
+      <strong>이 프로젝트에는 인증 기능이 없습니다.</strong><br/>
+      HanaLoop PCF Dashboard는 내부 관리 도구로, 별도의 로그인·세션 관리 없이 운영됩니다.<br/>
+      인증이 추가될 경우 이 다이어그램을 업데이트하세요.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: false, theme: 'dark' });
+
+  const rendered = new Set();
+
+  function renderPanel(tabId) {
+    if (rendered.has(tabId)) return;
+    rendered.add(tabId);
+    const panel = document.getElementById('panel-' + tabId);
+    if (!panel) return;
+    const nodes = Array.from(panel.querySelectorAll('.mermaid'));
+    if (nodes.length > 0) mermaid.run({ nodes });
+  }
+
+  // 첫 번째 탭 즉시 렌더링
+  renderPanel('service');
+
+  // 탭 전환
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+
+      btn.classList.add('active');
+      const target = btn.dataset.tab;
+      const panel = document.getElementById('panel-' + target);
+      if (panel) panel.classList.add('active');
+      renderPanel(target);
+    });
+  });
+</script>
+</body>
+</html>
