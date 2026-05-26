@@ -13,7 +13,7 @@ interface UIStore {
 }
 
 export const useUIStore = create<UIStore>((set) => ({
-  isSidebarOpen: true,
+  isSidebarOpen: false,
   activeModal: null,
   toasts: [],
 

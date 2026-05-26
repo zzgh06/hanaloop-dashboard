@@ -32,13 +32,13 @@ npx tsc --noEmit
 npm test
 
 # 단일 테스트 파일 실행
-npx jest __tests__/pcf.test.ts
+npx vitest __tests__/pcf.test.ts
 
 # DB 마이그레이션
 npx prisma migrate dev
 
 # 시드 데이터 투입
-npx prisma db seed
+npx tsx db/seed.ts
 
 # Docker로 전체 환경 실행
 docker compose up
@@ -48,11 +48,12 @@ docker compose up
 
 ## 기술 스택
 
-- Next.js 14+ (App Router) + TypeScript strict mode
+- Next.js 16 (App Router) + TypeScript strict mode
 - Tailwind CSS (MUI, Ant Design 등 대형 컴포넌트 라이브러리 **사용 금지**)
-- PostgreSQL + Prisma ORM
+- PostgreSQL 15 + Prisma ORM v7
 - TanStack Query (데이터 패칭) + Zustand (UI 상태)
 - Recharts (차트) / SheetJS (Excel 파싱)
+- Vitest (테스트)
 
 ---
 
@@ -61,8 +62,8 @@ docker compose up
 ### PCF 계산 위치: 클라이언트
 DB는 원본 데이터(`quantity`, `factor`)만 저장하고, CO2e 계산은 `lib/pcf.ts`에서 클라이언트가 처리한다. `pcf_results` 테이블 없음.
 
-### API 교체 전략
-`lib/api.ts`는 가짜 stub(지연 200~800ms, 쓰기 15% 실패 확률)으로 Phase 2 UI를 완성한다. Phase 3에서 실제 `app/api/*` Routes로 교체할 때 타입이 이미 일치하므로 수정 최소화. **stub 함수 시그니처를 변경하지 않는 것이 핵심.**
+### API 교체 전략 (완료)
+Phase 2에서 `lib/api.ts`를 가짜 stub(지연 200~800ms, 쓰기 15% 실패 확률)으로 구현했고, Phase 4에서 실제 `app/api/*` Routes + Prisma로 교체 완료. `lib/api.ts`는 공통 `apiFetch<T>` 헬퍼 기반의 실제 fetch 함수로 운영 중. 함수 시그니처는 stub과 동일하게 유지.
 
 ### Zustand 스토어 분리 경계
 3개 스토어는 리렌더링 경계를 의도적으로 분리한다:
@@ -77,11 +78,17 @@ Post 생성/수정은 15% 실패 확률이 있어 항상 `onMutate` → `onError
 
 ## 컴포넌트 패턴
 
-모든 컴포넌트는 **UI 컴포넌트 + Custom Hook 분리** 패턴을 사용한다:
+모든 컴포넌트는 **UI 컴포넌트 + Custom Hook 분리** 패턴을 사용한다.
+순수 UI 컴포넌트(props만 받는 컴포넌트)는 `React.memo`로 래핑하여 불필요한 리렌더링을 방지한다:
 
 ```typescript
-// components/dashboard/EmissionChart.tsx — UI만
-export default function EmissionChart({ data }: EmissionChartProps) { ... }
+// components/dashboard/EmissionChart.tsx — UI만, memo 래핑
+import { memo } from 'react';
+
+const EmissionChart = memo(function EmissionChart({ data }: EmissionChartProps) {
+  ...
+});
+export default EmissionChart;
 
 // hooks/useEmissionChart.ts — fetch + 계산 로직만
 export function useEmissionChart() {
