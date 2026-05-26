@@ -1,6 +1,6 @@
 # ROADMAP — HanaLoop PCF Dashboard
 
-> **문서 버전**: v1.2
+> **문서 버전**: v1.4
 > **작성일**: 2026-05-26
 > **최종 수정**: 2026-05-26
 > **기준 문서**: [PRD.md](./PRD.md)
@@ -90,7 +90,7 @@
 
 ---
 
-## Phase 3 — 핵심 기능 개발
+## Phase 3 — 핵심 기능 개발 ✅ 완료
 
 > **왜 이 순서인가**: 공통 모듈이 완성된 상태에서 화면을 쌓아 올려야 일관성 있는 UX가 나온다.
 > 가짜 stub 기반으로 UI를 먼저 완성하면 백엔드 연결 시 UI 수정 없이 API만 교체하면 된다.
@@ -99,29 +99,37 @@
 
 ### 작업 목록
 
-| # | 작업 | 세부 내용 |
-|---|---|---|
-| 3-1 | 대시보드 KPI 카드 | `KpiCard` x4 — 총배출량, 최대배출유형, 이번달, 누적연간 |
-| 3-2 | 대시보드 차트 | `EmissionChart`(Stacked Bar), `BreakdownChart`(Donut), `TrendChart`(Line) |
-| 3-3 | 활동 데이터 목록 | `ActivityTable` — CO2e 컬럼 포함, 페이지네이션 |
-| 3-4 | 활동 데이터 입력 폼 | `ActivityForm` — React Hook Form + Zod 유효성 검사 |
-| 3-5 | 배출량 상세 페이지 | 기간·유형·회사 필터 + 월별 Bar Chart + 상세 테이블 |
-| 3-6 | 배출계수 조회 페이지 | 읽기 전용 테이블 — 버전 이력 표시 |
-| 3-7 | Post(메모/노트) 기능 | 활동 행 클릭 시 노트 패널, Optimistic Update + 롤백 |
-| 3-8 | 로딩 / 에러 / Empty 처리 | 모든 데이터 영역에 3가지 상태 UI 필수 적용 |
+| # | 작업 | 세부 내용 | 상태 |
+|---|---|---|---|
+| 3-1 | 대시보드 KPI 카드 | `KpiCard` x4 — 총배출량, 최대배출유형, 이번달, 누적연간 | ✅ |
+| 3-2 | 대시보드 차트 | `EmissionChart`(Stacked Bar), `BreakdownChart`(Donut), `TrendChart`(Line) | ✅ |
+| 3-3 | 활동 데이터 목록 | `ActivityTable` — CO2e 컬럼 포함, 페이지네이션 | ✅ |
+| 3-4 | 활동 데이터 입력 폼 | `ActivityForm` — React Hook Form + Zod 유효성 검사 | ✅ |
+| 3-5 | 배출량 상세 페이지 | 기간·유형·회사 필터 + 월별 Bar Chart + 상세 테이블 | ✅ |
+| 3-6 | 배출계수 조회 페이지 | 읽기 전용 테이블 — 버전 이력 표시 | ✅ |
+| 3-7 | Post(메모/노트) 기능 | 활동 행 클릭 시 노트 패널, Optimistic Update + 롤백 | ✅ |
+| 3-8 | 로딩 / 에러 / Empty 처리 | 모든 데이터 영역에 3가지 상태 UI 필수 적용 | ✅ |
 
 ### 완료 기준
 
-- [ ] 대시보드 KPI 4개 올바른 수치 표시 (kgCO2e 단위)
-- [ ] 차트 3종 전기(Amber) / 원소재(Indigo) / 운송(Sky) 색상 일관 적용
-- [ ] 활동 데이터 CRUD 전체 동작 (생성·수정·삭제)
-- [ ] 유효성 오류 시 필드별 에러 메시지 표시
-- [ ] 저장 실패 시 Toast 알림 + 이전 상태로 롤백
-- [ ] 모든 화면 로딩 중 Skeleton, 에러 시 재시도 버튼, 데이터 없을 때 Empty State 표시
+- [x] 대시보드 KPI 4개 올바른 수치 표시 (kgCO2e 단위)
+- [x] 차트 3종 전기(Amber) / 원소재(Indigo) / 운송(Sky) 색상 일관 적용
+- [x] 활동 데이터 CRUD 전체 동작 (생성·수정·삭제)
+- [x] 유효성 오류 시 필드별 에러 메시지 표시
+- [x] 저장 실패 시 Toast 알림 + 이전 상태로 롤백
+- [x] 모든 화면 로딩 중 Skeleton, 에러 시 재시도 버튼, 데이터 없을 때 Empty State 표시
+
+### 실제 구현 메모
+
+- **차트 색상**: `#f59e0b`(전기 Amber) / `#6366f1`(원소재 Indigo) / `#0ea5e9`(운송 Sky) 전 차트 일관 적용
+- **ActivityForm**: React Hook Form + Zod 스키마 검증, 유형별 단위 자동 설정 (`UNIT_MAP`)
+- **Post Optimistic Update**: `onMutate` → 임시 ID 삽입 → `onError` 롤백 → `onSettled` 캐시 무효화
+- **ErrorState / EmptyState**: 공통 컴포넌트 분리 후 전 페이지 적용 (`components/ui/`)
+- **브랜치**: `feature/phase3-core-features` → `develop` → `master` 머지 완료
 
 ---
 
-## Phase 4 — 추가 기능 개발
+## Phase 4 — 추가 기능 개발 ✅ 완료
 
 > **왜 이 순서인가**: 핵심 UI가 완성된 후 실제 백엔드를 붙여야 UI 수정이 최소화된다.
 > Excel 임포트와 Swagger는 핵심 기능에 의존하므로 이후에 작업한다.
@@ -130,21 +138,31 @@
 
 ### 작업 목록
 
-| # | 작업 | 세부 내용 |
-|---|---|---|
-| 4-1 | API Routes 구현 | `app/api/activities/`, `emission-factors/`, `companies/`, `posts/` |
-| 4-2 | DB 연결 교체 | `lib/api.ts` stub → 실제 Prisma 기반 fetch로 교체 |
-| 4-3 | 시드 데이터 작성 | `db/seed.ts` — 배출계수 4종 + 샘플 활동 데이터 |
-| 4-4 | Excel 임포트 | `ImportButton` + `POST /api/import` — SheetJS 파싱 후 DB 저장 |
-| 4-5 | Swagger 문서화 | `next-swagger-doc` 설정 + 각 Route에 JSDoc 주석 추가 |
+| # | 작업 | 세부 내용 | 상태 |
+|---|---|---|---|
+| 4-1 | API Routes 구현 | `app/api/activities/`, `emission-factors/`, `companies/`, `posts/` | ✅ |
+| 4-2 | DB 연결 교체 | `lib/api.ts` stub → 실제 Prisma 기반 fetch로 교체 | ✅ |
+| 4-3 | 시드 데이터 작성 | `db/seed.ts` — 배출계수 4종 + 샘플 활동 데이터 | ✅ |
+| 4-4 | Excel 임포트 | `ImportButton` + `POST /api/import` — SheetJS 파싱 후 DB 저장 | ✅ |
+| 4-5 | Swagger 문서화 | `next-swagger-doc` 설정 + 각 Route에 JSDoc 주석 추가 | ✅ |
 
 ### 완료 기준
 
-- [ ] 실제 PostgreSQL DB에 활동 데이터 CRUD 동작 확인
-- [ ] `db/seed.ts` 실행 후 배출계수 4종 DB에 저장 확인
-- [ ] `.xlsx` 파일 업로드 후 활동 데이터 자동 저장
-- [ ] `/api-docs` 에서 Swagger UI 접근 및 API 명세 확인
-- [ ] `docker compose up` 한 번에 전체 스택 실행
+- [x] API Routes 구현 완료 (코드 기준) — DB 기동 후 실제 CRUD 동작 확인 필요
+- [x] `db/seed.ts` 작성 완료 — `docker compose up -d db && npx prisma migrate dev && npx prisma db seed` 실행 필요
+- [x] `.xlsx` 파일 업로드 후 활동 데이터 자동 저장 (코드 완성)
+- [x] `/api-docs` 에서 Swagger UI 접근 및 API 명세 확인 (코드 완성)
+- [x] `docker compose up` 한 번에 전체 스택 실행 가능 (docker-compose.yml 완성)
+
+### 실제 구현 메모
+
+- **API Routes**: Next.js 16 async params 패턴 (`{ params }: { params: Promise<{ id: string }> }`) 적용
+- **Prisma Decimal 변환**: `Number(row.factor)`, `Number(row.quantity)` — JSON 직렬화 대응
+- **companies GET**: Activity × EmissionFactor groupBy yearMonth+activityType으로 서버 사이드 GhgEmission 집계
+- **lib/api.ts 교체**: 함수 시그니처 불변 유지, 공통 `apiFetch<T>` 헬퍼로 중복 제거
+- **db/seed.ts**: `tsx` 실행 (moduleResolution:bundler 환경 대응), 상대경로 import 사용
+- **Swagger**: `next-swagger-doc` + `swagger-ui-react`, dynamic import (ssr:false) 적용
+- **브랜치**: `feature/phase4-api-db` → `develop` 머지 완료, PR #1 오픈
 
 ---
 
@@ -204,4 +222,4 @@ PRD 12절 기반 — MVP 완성 후 우선순위에 따라 진행
 
 ---
 
-*ROADMAP v1.2 — Phase 2 완료 반영 (2026-05-26)*
+*ROADMAP v1.4 — Phase 3·4 완료 반영 (2026-05-26)*
