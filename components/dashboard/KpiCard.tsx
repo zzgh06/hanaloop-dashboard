@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { TrendingUp, TrendingDown } from 'lucide-react';
 
 type KpiCardProps = {
@@ -8,7 +9,7 @@ type KpiCardProps = {
   badge?: string;
 };
 
-export default function KpiCard({ title, value, unit, change, badge }: KpiCardProps) {
+const KpiCard = memo(function KpiCard({ title, value, unit, change, badge }: KpiCardProps) {
   const isIncrease = change !== null && change !== undefined && change >= 0;
 
   return (
@@ -32,4 +33,6 @@ export default function KpiCard({ title, value, unit, change, badge }: KpiCardPr
       )}
     </div>
   );
-}
+});
+
+export default KpiCard;

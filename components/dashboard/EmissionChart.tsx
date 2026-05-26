@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import {
   BarChart,
   Bar,
@@ -19,7 +20,7 @@ type EmissionChartProps = {
 const COLORS = { electricity: '#f59e0b', material: '#6366f1', transport: '#0ea5e9' };
 const LABELS = { electricity: '전기', material: '원소재', transport: '운송' };
 
-export default function EmissionChart({ data }: EmissionChartProps) {
+const EmissionChart = memo(function EmissionChart({ data }: EmissionChartProps) {
   if (data.length === 0) {
     return (
       <div className="bg-[#161b27] rounded-xl p-6 border border-[#252d3d] flex items-center justify-center h-64">
@@ -59,4 +60,6 @@ export default function EmissionChart({ data }: EmissionChartProps) {
       </ResponsiveContainer>
     </div>
   );
-}
+});
+
+export default EmissionChart;
